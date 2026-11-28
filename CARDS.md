@@ -330,3 +330,13 @@ A: The compiler checks that data outlives all its references, at compile time.
 
 Q: Three fixes for E0502?
 A: Reorder, copy/clone, restructure (e.g. keep an index instead of a reference).
+
+## Week 5 - Day 1
+
+Q: What is a slice? A: A reference to a PART of a String/Vec/array. No copy is made.
+Q: What's inside a slice? A: An address + a length. It's a "fat pointer" (16 bytes instead of 8).
+Q: What does &s[2..5] give? A: Bytes 2, 3 and 4 (5 is not included).
+Q: Type of "hello"? A: &str: a slice pointing into the compiled program. It lives forever ('static).
+Q: &str vs &String as a parameter? A: &str accepts more (&String, literals, parts), so prefer &str. Same for &[T] vs &Vec<T>.
+Q: Can I change a String while a slice of it is in use? A: No (E0502). The slice borrows the String.
+Q: Why check n >= v.len() in last_n? A: v.len() - n on usize can't go below 0, so it would panic with overflow.

@@ -503,3 +503,46 @@ different array elements). Rust is careful, and there are special tools for that
 **Week 4 in one sentence**
 Borrowing lets me lend a value (& to read, &mut to change) without giving
 it away, and Rust makes sure no reference ever points to freed memory.
+
+## Week 5 · Day 1: Slices 🍕
+
+**What a slice is**
+- A slice is a VIEW of part of a String, Vec or array. It does NOT copy anything.
+- `&s[0..5]` = positions 0 to 4 (5 not included). Shortcuts: `[..5]`, `[6..]`, `[..]`.
+- Inside a slice there are only 2 things: an address (where it starts) and a
+  length. That's a "fat pointer" (16 bytes instead of 8, and I checked).
+- Types: a slice of text is `&str`, and a slice of numbers is `&[i32]`.
+- Text in quotes ("hello") is also a `&str`. It points into the compiled program,
+  so it lives forever.
+
+**A slice is a borrow**
+- While a slice is in use, the String can't change (E0502). Same rule as Week 4.
+- Why that's GOOD: if `first_word` returned a NUMBER (5), the number could
+  silently go out of date after `s.clear()`. A slice is tied to the String,
+  so the compiler catches the bug before the program runs.
+- Analogy: a paper note "seat 5" vs a real ticket tied to the seat.
+
+**&str vs &String as a parameter**
+- `&String` only accepts a String.
+- `&str` accepts a String, "text in quotes", and a part of a String.
+- Rule: if a function only reads text, use `&str`. For lists, use `&[T]`
+  instead of `&Vec<T>`.
+
+**UTF-8 warning**
+- Slice positions count BYTES, not letters.
+- "سلام" = 4 letters but 8 bytes. `&s[0..1]` panics because it cuts in the
+  middle of a letter. Use `.chars()` for non-English text.
+
+**My functions**
+- `first_word(&str) -> &str`: finds the first space and returns everything before it.
+- `second_word(&str) -> &str`: finds the first space, start = i + 1, then reuses
+  `first_word(&s[start..])`. With no space, start = len, so it returns "".
+- `last_n(&[i32], n) -> &[i32]`: returns `&v[v.len() - n..]`. I must check
+  `n >= v.len()` first, because `5 - 10` on usize can't be negative → overflow panic.
+  It works with a Vec AND an array.
+
+**Passgen** 🔐
+- Changed to slice parameters: `generate(&[char], ...)`, `count_kinds(&str)`,
+  `print_history(&[String])`. Nothing in main changed, and Clippy's warning is gone.
+
+**Check questions: 5/5** ✅

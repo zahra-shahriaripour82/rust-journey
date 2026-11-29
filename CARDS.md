@@ -340,3 +340,14 @@ Q: Type of "hello"? A: &str: a slice pointing into the compiled program. It live
 Q: &str vs &String as a parameter? A: &str accepts more (&String, literals, parts), so prefer &str. Same for &[T] vs &Vec<T>.
 Q: Can I change a String while a slice of it is in use? A: No (E0502). The slice borrows the String.
 Q: Why check n >= v.len() in last_n? A: v.len() - n on usize can't go below 0, so it would panic with overflow.
+
+## Week 5 - Day 2
+
+Q: String vs &str? A: String owns its text on the heap and can grow. &str is a borrowed, read-only view.
+Q: s.len() vs s.chars().count()? A: len counts bytes, chars().count() counts characters.
+Q: How many bytes is é? س? 🦀? A: 2, 2, 4.
+Q: Why is s[0] not allowed? A: Byte 0 might be only part of a letter, so Rust refuses.
+Q: Best way to join strings? A: format!("{}{}", a, b): it doesn't take ownership.
+Q: When can a function return a reference? A: When it points to a parameter's data or to 'static text. Never to a local variable.
+Q: E0515? A: "cannot return reference to local variable". The local is dropped at the end of the function. Return an owned value instead.
+Q: Why does strength return &'static str? A: It returns text in quotes, which lives forever, so a reference is safe.

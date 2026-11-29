@@ -507,6 +507,7 @@ it away, and Rust makes sure no reference ever points to freed memory.
 ## Week 5 · Day 1: Slices 🍕
 
 **What a slice is**
+
 - A slice is a VIEW of part of a String, Vec or array. It does NOT copy anything.
 - `&s[0..5]` = positions 0 to 4 (5 not included). Shortcuts: `[..5]`, `[6..]`, `[..]`.
 - Inside a slice there are only 2 things: an address (where it starts) and a
@@ -516,6 +517,7 @@ it away, and Rust makes sure no reference ever points to freed memory.
   so it lives forever.
 
 **A slice is a borrow**
+
 - While a slice is in use, the String can't change (E0502). Same rule as Week 4.
 - Why that's GOOD: if `first_word` returned a NUMBER (5), the number could
   silently go out of date after `s.clear()`. A slice is tied to the String,
@@ -523,17 +525,20 @@ it away, and Rust makes sure no reference ever points to freed memory.
 - Analogy: a paper note "seat 5" vs a real ticket tied to the seat.
 
 **&str vs &String as a parameter**
+
 - `&String` only accepts a String.
 - `&str` accepts a String, "text in quotes", and a part of a String.
 - Rule: if a function only reads text, use `&str`. For lists, use `&[T]`
   instead of `&Vec<T>`.
 
 **UTF-8 warning**
+
 - Slice positions count BYTES, not letters.
 - "سلام" = 4 letters but 8 bytes. `&s[0..1]` panics because it cuts in the
   middle of a letter. Use `.chars()` for non-English text.
 
 **My functions**
+
 - `first_word(&str) -> &str`: finds the first space and returns everything before it.
 - `second_word(&str) -> &str`: finds the first space, start = i + 1, then reuses
   `first_word(&s[start..])`. With no space, start = len, so it returns "".
@@ -542,7 +547,56 @@ it away, and Rust makes sure no reference ever points to freed memory.
   It works with a Vec AND an array.
 
 **Passgen** 🔐
+
 - Changed to slice parameters: `generate(&[char], ...)`, `count_kinds(&str)`,
   `print_history(&[String])`. Nothing in main changed, and Clippy's warning is gone.
 
 **Check questions: 5/5** ✅
+
+## Week 5 · Day 2 + 3: Strings, UTF-8, lifetimes as an idea
+
+**String vs &str**
+
+- `String` = my own notebook: it owns the text on the heap and can grow
+  (`push`, `push_str`). On the stack: ptr + len + cap.
+- `&str` = a photo of some pages: a borrowed, read-only view. On the stack: ptr + len.
+- Both are ALWAYS valid UTF-8.
+- To join strings, `format!("{}-{}", a, b)` is the easiest, and it doesn't move anything.
+
+**UTF-8**
+
+- Characters use 1 to 4 bytes: `h` = 1, `é` / `س` = 2, `🦀` = 4.
+- `s.len()` counts BYTES, and `s.chars().count()` counts CHARACTERS.
+  "héllo 🦀" = 11 bytes but 7 chars. "سلام" = 8 bytes but 4 chars.
+- `s[0]` is not allowed (E0277), because byte 0 might be only half a letter.
+  Use `.chars()` to go letter by letter.
+- `c.to_uppercase()` can give MORE than one char: `ß` → `SS`!
+
+**capitalize_first(&str) -> String**
+
+- Loop over `.chars()`, uppercase the first one, keep the rest.
+- It returns a `String` because it creates NEW text, and new text needs an owner.
+
+**Lifetimes, as an idea**
+
+- A function can return a reference ONLY if it points to something that still
+  exists after the function ends:
+  ✅ a parameter's data (`&s[0..1]`)
+  ✅ text in quotes (`&'static str`, which lives forever)
+  ❌ anything created inside the function (E0106 / E0515)
+- My mistake: I thought `make_greeting` compiles because the String is on the heap.
+  But heap data lives only as long as its OWNER. When `s` is dropped at the end of
+  the function, its heap memory is freed too. And `&s` points to `s` on the stack,
+  which disappears with the stack frame.
+- A reference never keeps anything alive. To keep data alive, return the OWNER (`String`).
+
+**Passgen: strength checker** 🔐
+
+- `strength(&str) -> &'static str` gives points: length ≥ 8 / 12 / 16 (+1 each),
+  plus +1 for each kind (lower, upper, digit, symbol). 0–3 = weak,
+  4–5 = medium, 6–7 = strong.
+- It reuses `count_kinds`, and it uses `chars().count()` (characters, not bytes).
+- It returns `&'static str` safely, because "weak"/"medium"/"strong" live forever.
+- `password123` is weak: short, with no uppercase and no symbols.
+
+**Predictions:** 3/4 (I got Function 3 wrong).

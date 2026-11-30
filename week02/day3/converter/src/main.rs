@@ -3,7 +3,9 @@ use std::io;
 /// Reads one line from the keyboard, without spaces or the Enter key at the ends.
 const MILES_PER_KM: f64 = 0.621371;
 const POUNDS_PER_KG: f64 = 2.20462;
-fn read_line() -> String {
+
+fn ask(prompt: &str) -> String {
+    println!("{}", prompt);
     let mut input = String::new();
     io::stdin()
         .read_line(&mut input)
@@ -11,16 +13,38 @@ fn read_line() -> String {
     input.trim().to_string()
 }
 
-/// Keeps asking until the user types a valid number.
-fn read_number() -> f64 {
+fn ask_number(prompt: &str) -> f64 {
     loop {
-        let input = read_line();
+        let input = ask(prompt);
         match input.parse::<f64>() {
             Ok(num) => return num,
-            Err(_) => println!("'{input}' is not a number, try again:"),
+            Err(_) => println!("'{input}' is not a number, try again."),
         }
     }
 }
+
+fn show(value: f64, from_unit: &str, result: f64, to_unit: &str) {
+    println!("{value} {from_unit} = {result:.1} {to_unit}");
+}
+
+// fn read_line() -> String {
+//     let mut input = String::new();
+//     io::stdin()
+//         .read_line(&mut input)
+//         .expect("Failed to read line");
+//     input.trim().to_string()
+// }
+
+/// Keeps asking until the user types a valid number.
+// fn read_number() -> f64 {
+//     loop {
+//         let input = read_line();
+//         match input.parse::<f64>() {
+//             Ok(num) => return num,
+//             Err(_) => println!("'{input}' is not a number, try again:"),
+//         }
+//     }
+// }
 
 fn celsius_to_fahrenheit(c: f64) -> f64 {
     c * 9.0 / 5.0 + 32.0
@@ -48,56 +72,38 @@ fn pounds_to_kg(lb: f64) -> f64 {
 
 fn main() {
     loop {
-        println!();
-        println!("=== Unit converter ===");
-        println!("1) Celsius → Fahrenheit");
-        println!("2) Fahrenheit → Celsius");
-        println!("3) Kilometers → Miles");
-        println!("4) Miles → Kilometers");
-        println!("5) Kilograms → Pounds");
-        println!("6) Pounds → Kilograms");
-        println!("q) Quit");
-        println!("Choose:");
-
-        let choice = read_line();
-
+        let choice =
+            ask("\n1) °C→°F  2) °F→°C  3) km→miles  4) miles→km  5) kg→lb  6) lb→kg  q) quit");
         match choice.as_str() {
             "1" => {
-                println!("Temperature in °C:");
-                let c = read_number();
-                println!("{c}°C = {:.1}°F", celsius_to_fahrenheit(c));
+                let c = ask_number("Temperature in °C:");
+                show(c, "°C", celsius_to_fahrenheit(c), "°F");
             }
             "2" => {
-                println!("Temperature in °F:");
-                let f = read_number();
-                println!("{f}°F = {:.1}°C", fahrenheit_to_celsius(f));
+                let f = ask_number("Temperature in °F:");
+                show(f, "°F", fahrenheit_to_celsius(f), "°C");
             }
             "3" => {
-                println!("Kilometers into Miles");
-                let km: f64 = read_number();
-                println!("{km} = {:.1} miles", km_to_miles(km))
+                let km = ask_number("Distance in km:");
+                show(km, "km", km_to_miles(km), "miles");
             }
             "4" => {
-                println!("  Miles into Kilometers ");
-                let miles: f64 = read_number();
-                println!("{miles} = {:.1} km", miles_to_km(miles))
+                let miles = ask_number("Distance in miles:");
+                show(miles, "miles", miles_to_km(miles), "km");
             }
             "5" => {
-                println!("Kilogram into pounds");
-                let kg: f64 = read_number();
-                println!("{kg} = {:.1} lb", kg_to_pounds(kg))
+                let kg = ask_number("Weight in kg:");
+                show(kg, "kg", kg_to_lb(kg), "lb");
             }
             "6" => {
-                println!("  pounds into Kilogram");
-                let lb: f64 = read_number();
-                println!("{lb} = {:.1} kg", pounds_to_kg(lb))
+                let lb = ask_number("Weight in lb:");
+                show(lb, "lb", lb_to_kg(lb), "kg");
             }
-
             "q" => {
                 println!("Bye!");
                 break;
             }
-            _ => println!("Unknown choice: '{choice}'"),
+            _ => println!("Please choose 1-6 or q."),
         }
     }
 }

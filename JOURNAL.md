@@ -600,3 +600,42 @@ it away, and Rust makes sure no reference ever points to freed memory.
 - `password123` is weak: short, with no uppercase and no symbols.
 
 **Predictions:** 3/4 (I got Function 3 wrong).
+
+## Week 5 · Day 4+5: Ownership recap, refactor, Exercism, passgen 🔐
+
+### Ownership in 5 sentences
+
+1. Every value in Rust has exactly one **owner**.
+2. When I write `let b = a` or pass a String to a function, the value **moves**, and I can't use `a` anymore.
+3. If I only want to use a value, I **borrow** it with `&` (read) or `&mut` (change), and the owner keeps it.
+4. A **slice** (`&str`, `&[T]`) is a borrow of just a part of a String or Vec.
+5. When the owner goes out of scope, the value is **dropped** right away, with no garbage collector.
+
+### Part B: Unit converter refactor
+
+- Added `ask(prompt: &str) -> String`, `ask_number(prompt: &str) -> f64` and `show(...)`.
+- Each menu option went from 4 lines to 2. Refactoring = better code, same behavior.
+- `ask` takes `&str` because it only **reads** the prompt.
+- `ask` returns `String` because the typed text is **new**, created inside the function, so it needs an owner. A `&str` to it would dangle.
+- Passing `prompt` from `ask_number` to `ask` many times is not a move: references are Copy.
+
+### Part C: Exercism
+
+- **Reverse String** ✅ `insert(0, c)` puts each char at the front. My mistake: I forgot to return `result` at the end (E0308: expected `String`, found `()`).
+- **Pangram** ✅ My mistake: I returned `true` after finding ONE letter. One letter found proves nothing, but one letter missing proves it's not a pangram. Pattern: `return false` inside the loop, `true` after the loop.
+- **Isogram**: skipped (out of time), to do later.
+- Hardest: Pangram, because of the logic.
+
+### Part D: Passgen 🔐
+
+- Passgen now asks me for a password and checks its strength!
+- `strength(&mine)`: `&String` turns into `&str` automatically, because `strength` takes `&str`.
+- `Summer2024` → medium.
+
+Every value has exactly one onwner.
+When the owner goes out of scope, the value is drop.
+let b = a; move ownership, so a can't be used.
+& and &mut let me borrow a value without taking it.
+A slice is a borrow of part of a String or a list.
+every value in Rust has exactly one owner . and when the owner goes out of scope the valuse drop and memory freed automatically . move when change the owner and value has a new owner like let a =b , or a pass to a function . borrow the owner doesn't change and some variable use our value & and &mut . many reader or one writer both of them in the same time is forbbiden. slice is brrow some part of string or array.
+A move changes the owner, like let a = b or passing to a function. After that, the old variable can't be used.

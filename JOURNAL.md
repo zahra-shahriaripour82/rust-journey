@@ -639,3 +639,29 @@ let b = a; move ownership, so a can't be used.
 A slice is a borrow of part of a String or a list.
 every value in Rust has exactly one owner . and when the owner goes out of scope the valuse drop and memory freed automatically . move when change the owner and value has a new owner like let a =b , or a pass to a function . borrow the owner doesn't change and some variable use our value & and &mut . many reader or one writer both of them in the same time is forbbiden. slice is brrow some part of string or array.
 A move changes the owner, like let a = b or passing to a function. After that, the old variable can't be used.
+
+## Week 5 · Day 6: Practical + knowledge check 💪 (end of the ownership block 🎉)
+
+### Part 1: Practical
+
+- Wrote `longest_line(text: &str) -> &str` with `.lines()`.
+- Wrote `words_longer_than(text: &str, n: usize) -> Vec<&str>` with `.split_whitespace()`.
+- Both return slices that point INTO `text`, so no word is copied. The Vec only holds fat pointers (address + length).
+- I count letters with `.chars().count()`, not `.len()`, because of UTF-8.
+- Predict: if `text` is dropped inside `{ }` but `long_words` is used after, the code doesn't compile (E0597: `text` does not live long enough). The words would point to freed text.
+
+### Part 2: Knowledge check: 4 🟡
+
+1. `&s[1..4]` of "hello" is "ell", not "ello": the end number is not included. `t` is a fat pointer with no heap memory of its own.
+2. Slice numbers count BYTES. `é` is 2 bytes, so `&s[0..2]` on "héllo" would cut it in half, and Rust panics.
+3. `&String` is a borrow too! `&str` is better because it also accepts literals ("hi") and parts (`&s[2..5]`).
+4. A lifetime belongs to a REFERENCE: how long it's valid. It can never outlive the data. A function can return `&str` only if it points into a parameter's data or a `'static` literal.
+
+### Part 3: Passgen 🔐
+
+- Each generated password now shows its strength.
+- The trap: the print must come BEFORE `add_to_history`, because `add_to_history` takes `password: String` and moves it (E0382 otherwise). Use first, then move.
+
+### In one sentence
+
+I can now write functions that return slices, and I understand why Rust checks that the data lives long enough.

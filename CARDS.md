@@ -359,3 +359,11 @@ Q: What is refactoring? A: Improving code without changing what it does. Tests p
 Q: Why does ask(prompt: &str) -> String take &str but return String? A: It only reads the prompt (so it borrows), but the input is new text, so it needs an owner.
 Q: Is passing a &str twice a move? A: No. References are Copy, so you can pass them again and again.
 Q: Why does reverse work on Persian text? A: It goes by .chars(), not bytes, so it never cuts a letter in half.
+
+## Week 5 - Day 6
+
+Q: What do .lines() and .split_whitespace() give? A: &str slices into the original text, one line or word at a time. No copies.
+Q: Why can words_longer_than return Vec<&str>? A: The slices point into text, a parameter, so they're valid as long as text is.
+Q: Why does &"héllo"[0..2] panic? A: Slices use byte positions, and é is 2 bytes. Index 2 would cut it in half.
+Q: What is a lifetime? A: How long a reference is valid. It can never be longer than the data it points to.
+Q: I need to print a String and then move it. What order? A: Use it (borrow) first, then move it. After a move, the old variable can't be used.

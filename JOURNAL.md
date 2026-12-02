@@ -665,3 +665,30 @@ A move changes the owner, like let a = b or passing to a function. After that, t
 ### In one sentence
 
 I can now write functions that return slices, and I understand why Rust checks that the data lives long enough.
+
+## Week 6 · Day 1: The wordstat project 📊
+
+### What I built
+
+- `wordstat`, a small version of the Unix tool `wc`. It reads `sample.txt` and reports lines, words, characters, bytes, the longest word and the average word length.
+- Design rule: `main` OWNS the text (a `String`), and every analysis function only BORROWS it (`text: &str`). One owner, many readers. I passed `&text` six times and never lost it.
+
+### Reading a file
+
+- `fs::read_to_string("sample.txt")` asks the OS to open the file and gives the whole text as ONE owned `String`.
+- It can fail (missing file), so I use `.expect(...)` for now. A missing file gives the OS's error code: `Os { code: 2, kind: NotFound }`.
+- A relative path like "sample.txt" is looked up in the folder where I run `cargo run`, so the file goes next to `Cargo.toml`, not in `src/`.
+
+### What I learned
+
+- characters (65) < bytes (76): each Persian letter is 2 bytes and 🦀 is 4 bytes.
+- `longest_word` returns a `&str` into the text. No copy, same as `longest_line` on Day 6.
+- `0.0 / 0.0` is `NaN` (Not a Number), not a crash, so I check `words == 0` before dividing.
+- `as f64` turns a `usize` into a decimal number. Without it, 7 / 2 = 3.
+
+### My error: E0308 "expected `()`, found `usize`"
+
+- I wrote `count_lines(&text)` as the last line of `main` with no `;`.
+- In Rust, the last line without `;` is the RETURN value, but `main` returns nothing (`()`).
+- Fix: print it with `println!("lines: {}", count_lines(&text));`. Just adding `;` compiles, but the number is thrown away.
+- It's the opposite of my `reverse` error: there, the function promised a `String` but returned nothing.

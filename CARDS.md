@@ -367,3 +367,12 @@ Q: Why can words_longer_than return Vec<&str>? A: The slices point into text, a 
 Q: Why does &"héllo"[0..2] panic? A: Slices use byte positions, and é is 2 bytes. Index 2 would cut it in half.
 Q: What is a lifetime? A: How long a reference is valid. It can never be longer than the data it points to.
 Q: I need to print a String and then move it. What order? A: Use it (borrow) first, then move it. After a move, the old variable can't be used.
+
+## Week 6 Day 1
+
+Q: What does fs::read_to_string("a.txt") return? A: The whole file as one owned String (if it works). It can fail, so we use .expect(...) for now.
+Q: Where does a relative path like "sample.txt" look? A: In the folder where the program runs (the project folder with cargo run).
+Q: What's 0.0 / 0.0 in Rust? A: NaN (Not a Number), not a crash. Check for zero before dividing.
+Q: Why does 7 / 2 give 3? A: Whole numbers drop the decimal part. Use 7 as f64 / 2 as f64 to get 3.5.
+Q: wordstat's design rule? A: main owns the String; every analysis function borrows it as &str.
+Q :Why "expected (), found usize" in main? → The last line had no ;, so Rust read it as a return value, but main returns nothing.

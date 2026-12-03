@@ -692,3 +692,36 @@ I can now write functions that return slices, and I understand why Rust checks t
 - In Rust, the last line without `;` is the RETURN value, but `main` returns nothing (`()`).
 - Fix: print it with `println!("lines: {}", count_lines(&text));`. Just adding `;` compiles, but the number is thrown away.
 - It's the opposite of my `reverse` error: there, the function promised a `String` but returned nothing.
+
+## Week 6 · Day 2: Talking to the operating system 🖥️ + passgen length 🔐
+
+### What the OS gives every program (the worker analogy)
+
+- Arguments (`env::args()`): the instruction note.
+- stdin (0): the in-tray. stdout (1, `println!`): the out-tray. stderr (2, `eprintln!`): the alarm for problems.
+- Exit code: 0 = "done OK", not 0 = "there was a problem". I see it with `echo $?`.
+- A running program is called a PROCESS. `process::exit(1)` stops it right now with exit code 1, like `process.exit(1)` in Node.js.
+
+### Arguments
+
+- `let args: Vec<String> = env::args().collect();` (like `process.argv` in Node).
+- `args[0]` is the program itself. My arguments start at `args[1]`.
+- `--` in `cargo run -- notes.txt` means "the words after this are for my program, not for cargo".
+- `let path = args[1];` doesn't compile (E0507). A String owns heap data, so it would be a MOVE, and moving out of a Vec would leave a hole, so `args` would free it again later (double free). Fix: borrow it with `&args[1]`.
+- Without an argument, `args[1]` panics: "index out of bounds". Check `args.len() > 1` first.
+
+### wordstat
+
+- Reads the file from the argument, or from stdin if there's none: `echo "hello brave new world" | cargo run`.
+- `read_to_string` gives `Ok(text)` or `Err(problem)`, so I handle it with `match`, like `parse` in Week 2.
+- The `>` experiment: `cargo run -- missing.txt > report.txt` still shows the error on the screen, because `eprintln!` goes to stderr and `>` only moves stdout.
+
+### exit vs panic
+
+- `process::exit(1)`: a planned stop ("the user did something wrong"), with my own friendly message.
+- `panic!` / `.expect()`: "this is a bug", always exit code 101.
+
+### Passgen 🔐
+
+- `cargo run -- 24` makes 24-character passwords, and the default is 16.
+- `abc`, `-5` (usize can't be negative!) and lengths under 4 print an error and exit with code 1.

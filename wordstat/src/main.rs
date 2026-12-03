@@ -1,8 +1,29 @@
+use std::env;
 use std::fs;
-
+use std::io;
+use std::process;
 fn main() {
-    let text = fs::read_to_string("sample.txt").expect("Could not read sample.txt");
+    let args: Vec<String> = env::args().collect();
+    // println!("{:?}", args);
 
+    let text = if args.len() > 1 {
+        let path = &args[1];
+        match fs::read_to_string(path) {
+            Ok(content) => content,
+            Err(e) => {
+                eprintln!("Error: could not read '{}': {}", path, e);
+                process::exit(1);
+            }
+        }
+    } else {
+        match io::read_to_string(io::stdin()) {
+            Ok(content) => content,
+            Err(e) => {
+                eprintln!("Error: could not read stdin: {}", e);
+                process::exit(1);
+            }
+        }
+    };
     println!("--- wordstat ---");
     println!("lines:        {}", count_lines(&text));
     println!("words:        {}", count_words(&text));

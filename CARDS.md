@@ -376,3 +376,15 @@ Q: What's 0.0 / 0.0 in Rust? A: NaN (Not a Number), not a crash. Check for zero 
 Q: Why does 7 / 2 give 3? A: Whole numbers drop the decimal part. Use 7 as f64 / 2 as f64 to get 3.5.
 Q: wordstat's design rule? A: main owns the String; every analysis function borrows it as &str.
 Q :Why "expected (), found usize" in main? → The last line had no ;, so Rust read it as a return value, but main returns nothing.
+
+## Week 6 Day 2
+
+Q: What are stdin, stdout and stderr? A: 3 text channels the OS opens for every program: input (0), normal output (1), errors (2).
+Q: Why print errors with eprintln!? A: It goes to stderr, so the error is still seen when stdout is sent to a file or another program.
+Q: What's an exit code? A: The number a program gives back at the end: 0 = OK, not 0 = problem. See it with echo $?.
+Q: What's args[0]? A: The program's own path. The user's arguments start at args[1].
+Q: Why &args[1] and not args[1]? A: args owns the Strings. Taking args[1] would move it out of the Vec (E0507), so borrow it.
+Q: What does | do in the terminal? A: It connects the stdout of one program to the stdin of the next.
+
+- **Q:** Why can't I move a String out of a Vec with `args[1]`? **A:** It would leave a hole, and the Vec would free it again when dropped (double free). Borrow with `&args[1]`.
+- **Q:** `process::exit(1)` vs `panic!`? **A:** exit = a planned stop with my own message and code. panic = a bug, exit code 101.

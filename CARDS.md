@@ -388,3 +388,12 @@ Q: What does | do in the terminal? A: It connects the stdout of one program to t
 
 - **Q:** Why can't I move a String out of a Vec with `args[1]`? **A:** It would leave a hole, and the Vec would free it again when dropped (double free). Borrow with `&args[1]`.
 - **Q:** `process::exit(1)` vs `panic!`? **A:** exit = a planned stop with my own message and code. panic = a bug, exit code 101.
+
+# Week 6 Day 3
+
+Q: Why are wordstat's functions easy to test? A: They take &str and don't read files or print, so a test just passes a string.
+Q: In a failing assert_eq!, what are left and right? A: left = what the code gave, right = what I expected.
+Q: How do I run only some tests? A: cargo test word runs only tests with "word" in the name.
+Q: Why can assert_eq! on decimals be risky? A: Decimals can be a tiny bit off (0.1 + 0.2 ≠ 0.3). Use an approx check, unless the result is exact.
+Q: A test fails. What do I ask first? A: "Is my function wrong, or is my expectation wrong?"
+Q : My test doesn't run, and there's a "never used" warning. Why? → It's missing #[test]. Every test function needs its own.

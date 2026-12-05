@@ -725,3 +725,40 @@ I can now write functions that return slices, and I understand why Rust checks t
 
 - `cargo run -- 24` makes 24-character passwords, and the default is 16.
 - `abc`, `-5` (usize can't be negative!) and lengths under 4 print an error and exit with code 1.
+
+## Week 6 · Day 3: Tests for wordstat 🧪 + clone review
+
+### Why wordstat is easy to test
+
+- Every analysis function takes `text: &str` and doesn't read files or print.
+- So a test just gives it a string like "ab cdef", with no file needed. `main` does the file reading, and the functions do the thinking.
+- That's the same "pure functions" rule as in my devlog CLAUDE.md.
+
+### How to write a test
+
+- One table row = one test: a NAME (like a small sentence), an INPUT, and the EXPECTED result.
+- `#[cfg(test)] mod tests { use super::*; ... }` at the bottom of the file.
+- `assert_eq!(function(input), expected);`
+- `cargo test lines` runs only the tests with "lines" in their name.
+
+### What surprised me
+
+- "one\ntwo\n" has 2 lines: a newline at the end doesn't start a new line.
+- "a\n\nb" has 3 lines: an empty line still counts.
+- `longest_word("🦀🦀🦀 hello")` is "hello": we count chars (3 vs 5), not bytes (12 vs 5).
+- For decimals, write `3.0`, not `3`. Decimals can be a tiny bit off (0.1 + 0.2 ≠ 0.3), but 6.0 / 2.0 is exact.
+
+### Breaking it on purpose 🔨
+
+- I changed `>` to `>=` in `longest_word`, and the tie test failed.
+- `left` = what my function gave, `right` = what I expected.
+
+### Clone review 🔍
+
+- wordstat has 0 clones: `main` owns the text, and every function borrows it.
+
+### Passgen tests 🔐
+
+- I wrote 3 tests for `strength` (weak, medium, strong).
+- My mistake: only the first function had `#[test]`. The others gave "never used" warnings and didn't run, so `cargo test` said "1 passed" instead of 3.
+- Lesson: every test needs its own `#[test]`. Always check the NUMBER of passed tests, not just "ok".

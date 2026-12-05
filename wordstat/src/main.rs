@@ -2,36 +2,6 @@ use std::env;
 use std::fs;
 use std::io;
 use std::process;
-fn main() {
-    let args: Vec<String> = env::args().collect();
-    // println!("{:?}", args);
-
-    let text = if args.len() > 1 {
-        let path = &args[1];
-        match fs::read_to_string(path) {
-            Ok(content) => content,
-            Err(e) => {
-                eprintln!("Error: could not read '{}': {}", path, e);
-                process::exit(1);
-            }
-        }
-    } else {
-        match io::read_to_string(io::stdin()) {
-            Ok(content) => content,
-            Err(e) => {
-                eprintln!("Error: could not read stdin: {}", e);
-                process::exit(1);
-            }
-        }
-    };
-    println!("--- wordstat ---");
-    println!("lines:        {}", count_lines(&text));
-    println!("words:        {}", count_words(&text));
-    println!("characters:   {}", count_chars(&text));
-    println!("bytes:        {}", count_bytes(&text));
-    println!("longest word: {}", longest_word(&text));
-    println!("average word: {:.2} letters", average_word_length(&text));
-}
 
 fn count_lines(text: &str) -> usize {
     let mut count = 0;
@@ -77,4 +47,47 @@ fn average_word_length(text: &str) -> f64 {
         total += word.chars().count();
     }
     total as f64 / words as f64
+}
+
+// No .clone() in this project: main owns the text,
+// and every function only borrows it as &str.
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    // println!("{:?}", args);
+
+    let text = if args.len() > 1 {
+        let path = &args[1];
+        match fs::read_to_string(path) {
+            Ok(content) => content,
+            Err(e) => {
+                eprintln!("Error: could not read '{}': {}", path, e);
+                process::exit(1);
+            }
+        }
+    } else {
+        match io::read_to_string(io::stdin()) {
+            Ok(content) => content,
+            Err(e) => {
+                eprintln!("Error: could not read stdin: {}", e);
+                process::exit(1);
+            }
+        }
+    };
+    println!("--- wordstat ---");
+    println!("lines:        {}", count_lines(&text));
+    println!("words:        {}", count_words(&text));
+    println!("characters:   {}", count_chars(&text));
+    println!("bytes:        {}", count_bytes(&text));
+    println!("longest word: {}", longest_word(&text));
+    println!("average word: {:.2} letters", average_word_length(&text));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_lines() {
+        assert_eq!(count_lines("one\ntwo\nthree"), 3);
+    }
 }

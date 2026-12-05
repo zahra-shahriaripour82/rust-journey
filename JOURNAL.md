@@ -762,3 +762,32 @@ I can now write functions that return slices, and I understand why Rust checks t
 - I wrote 3 tests for `strength` (weak, medium, strong).
 - My mistake: only the first function had `#[test]`. The others gave "never used" warnings and didn't run, so `cargo test` said "1 passed" instead of 3.
 - Lesson: every test needs its own `#[test]`. Always check the NUMBER of passed tests, not just "ok".
+
+## Week 6 · Day 4: Teach-back, ownership.md ✍️🧠
+
+### What I did
+
+- Wrote `ownership.md`: ownership, borrowing and slices explained for a TypeScript developer.
+- First draft: about half right. The teach-back showed my gaps BEFORE Gate 2.
+
+### My gaps (and what I learned)
+
+1. I mixed up the ownership rules with the borrowing rule.
+   - Ownership: one owner, only one at a time, dropped when the owner goes out of scope.
+   - Borrowing: many `&` OR one `&mut`.
+2. WHY the borrowing rule exists: `push` can move the Vec's data to a new place on the heap, so a `&v[0]` would point to freed memory.
+3. I forgot the diagram: `r` points to `s` on the stack, and `t` (a slice) points to the `e` on the heap with length 3.
+4. E0502 = a `&mut` while a `&` is still used later. Fix: reorder. Every error needs a FIX, not just the reason.
+5. Why `"hello"` is `&str`: the text is inside the program's binary, so nobody owns it.
+
+### Slices, explained with a book 📖
+
+- `String` = a book I OWN (on the heap, it can grow).
+- `&str` = a sticky note: "start HERE, read this many letters" (address + length). It doesn't copy anything, and it can't grow.
+- `"hi"` = a sentence printed inside the binary. Nobody owns it, it lives as long as the program (`'static`), and `x` just borrows it.
+- Memory has 3 places: program data (code + text in quotes), the stack (variables) and the heap (String/Vec contents).
+- I saw it myself: `strings target/debug/wordstat | grep "wordstat ---"` finds my text inside the binary!
+
+### Hardest section
+
+- The diagram and the 4 errors with fixes. I'll practice them from memory before Gate 2.

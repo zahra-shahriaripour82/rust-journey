@@ -398,9 +398,15 @@ Q: Why can assert_eq! on decimals be risky? A: Decimals can be a tiny bit off (0
 Q: A test fails. What do I ask first? A: "Is my function wrong, or is my expectation wrong?"
 Q : My test doesn't run, and there's a "never used" warning. Why? → It's missing #[test]. Every test function needs its own.
 
-# Week 6 Day 4
+## Week 6 Day 4
 
 Q: Why write a teach-back? A: The places where I get stuck explaining are exactly the parts I don't fully understand yet.
 
 - **Q:** What 2 things are inside a slice like `&s[2..4]`? **A:** An address (where to start) and a length (how many). The text itself stays in the String.
 - **Q:** Where does `"hello"` live? **A:** Inside the binary (program data). Nobody owns it, it lives as long as the program, and we get a `&str` to it.
+
+## Weak 6 Day 5
+
+Q: At a marked line inside a function, how many frames are on the stack? A: One for each function that's still running: main + the called function.
+Q: Where does a &[i32] from &nums point? A: Directly to the numbers on the heap (address + length), not to nums on the stack.
+Q: Why does vec![1, 2] have capacity 4 after one push? A: It was full (cap 2), so push moved the data to a bigger place (cap 4).

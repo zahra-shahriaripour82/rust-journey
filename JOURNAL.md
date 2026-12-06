@@ -791,3 +791,31 @@ I can now write functions that return slices, and I understand why Rust checks t
 ### Hardest section
 
 - The diagram and the 4 errors with fixes. I'll practice them from memory before Gate 2.
+
+## Week 6 · Day 5: Gate 2 🚪 PASSED ✅
+
+### My result
+
+| Box                        | Score                                    |
+| -------------------------- | ---------------------------------------- |
+| 1. Brown chapter 4 quizzes | 🟡 hard, my weak point (score: \_\_\_ %) |
+| 2. Stack and heap drawing  | 🟡                                       |
+| 3. Four errors + fixes     | ✅                                       |
+| 4. wordstat check          | ✅                                       |
+| 5. ownership.md            | ✅                                       |
+
+1 weak box → Gate 2 passed! 🎉
+
+### What went well
+
+- I could draw the stack and heap with 2 frames (`main` + `add_all`), the moved `name`, and the slices `part` and `v`.
+- I could explain E0382, E0499, E0502 and E0106 and fix each one.
+- wordstat works on files and stdin, has tests, and has no clones.
+
+### What I need to review
+
+- The Brown quizzes were hard, and I was tired. Plan: 5 minutes of one quiz page at the start of each Block 7 session.
+
+### Ownership in one sentence, after 3 weeks
+
+Every value has one owner that frees it at the end, and everyone else can only borrow it: many readers OR one writer, and never longer than the owner lives.

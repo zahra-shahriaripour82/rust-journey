@@ -405,8 +405,17 @@ Q: Why write a teach-back? A: The places where I get stuck explaining are exactl
 - **Q:** What 2 things are inside a slice like `&s[2..4]`? **A:** An address (where to start) and a length (how many). The text itself stays in the String.
 - **Q:** Where does `"hello"` live? **A:** Inside the binary (program data). Nobody owns it, it lives as long as the program, and we get a `&str` to it.
 
-## Weak 6 Day 5
+## Week 6 Day 5
 
 Q: At a marked line inside a function, how many frames are on the stack? A: One for each function that's still running: main + the called function.
 Q: Where does a &[i32] from &nums point? A: Directly to the numbers on the heap (address + length), not to nums on the stack.
 Q: Why does vec![1, 2] have capacity 4 after one push? A: It was full (cap 2), so push moved the data to a bigger place (cap 4).
+
+## Week 7 Day 1
+
+Q: What is a struct? A: My own type that groups related data with names (fields). It owns its fields.
+Q: &self vs &mut self vs self? A: Read / change / take ownership, the same as &T, &mut T and T parameters.
+Q: Book::new(...) vs book.is_long()? A: :: calls a function without self (associated function). . calls a method on a value.
+Q: What does #[derive(Debug)] do? A: It lets me print the struct with {:?} or {:#?}.
+Q: let t = book.title; then println!("{:?}", book)? A: E0382: book is partially moved. Borrow instead: &book.title.
+Q: Why for book in &self.books and not self.books inside a &self method? A: Without &, the loop would take ownership of the books, but the method only borrowed them (E0507).

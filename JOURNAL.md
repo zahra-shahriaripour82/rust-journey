@@ -819,3 +819,32 @@ I can now write functions that return slices, and I understand why Rust checks t
 ### Ownership in one sentence, after 3 weeks
 
 Every value has one owner that frees it at the end, and everyone else can only borrow it: many readers OR one writer, and never longer than the owner lives.
+
+## Block 7 · Day 1: Structs + methods 🧱 (hard day, but finished ✅)
+
+### What I learned
+
+- A **struct** groups related data with names (fields), like a form with boxes. It OWNS its fields.
+- `#[derive(Debug)]` = "Rust, auto-write the printing recipe for my struct", so `{:?}` / `{:#?}` can print it.
+- `{}` (Display) is for the user, `{:?}` (Debug) is for me, and `dbg!(&x)` is for hunting one bug, then I delete it.
+- **Methods** live in `impl Book { }`. Their first parameter is `self`:
+  - `&self` = read, `&mut self` = change, `self` = take ownership ("eat" it, which is rare)
+- `Book::new(...)` has no `self`, so it's called with `::`, like `String::from`.
+- `book.mark_read()` is a shortcut for `Book::mark_read(&mut book)`: Rust adds the `&mut` for me.
+- You can't "eat" (`self`) something you only borrowed (`&mut self`): that's E0507.
+
+### Passgen 🔐
+
+- Added a `PasswordOptions` struct with a `charset()` method instead of `build_charset(true, true, true)`.
+- I used the answers, because I didn't understand them yet. Next session, I'll rebuild it step by step.
+
+### How I felt
+
+- This was the hardest session so far: too many new things in one day.
+- I felt stuck and scared that I can't learn Rust. But 3 weeks ago I felt the same about ownership, and now I passed Gate 2.
+- Struggle = learning in progress.
+
+### Plan
+
+- Block 7 now goes slower: one topic per session.
+- Next: a calm, guided session on structs (I type, step by step).

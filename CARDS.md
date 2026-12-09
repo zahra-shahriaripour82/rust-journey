@@ -419,3 +419,12 @@ Q: Book::new(...) vs book.is_long()? A: :: calls a function without self (associ
 Q: What does #[derive(Debug)] do? A: It lets me print the struct with {:?} or {:#?}.
 Q: let t = book.title; then println!("{:?}", book)? A: E0382: book is partially moved. Borrow instead: &book.title.
 Q: Why for book in &self.books and not self.books inside a &self method? A: Without &, the loop would take ownership of the books, but the method only borrowed them (E0507).
+
+## Week 7 Day2
+
+Q: Struct vs enum? A: A struct = AND (all fields together). An enum = OR (exactly one of the choices).
+Q: What is Option<T>? A: An enum: Some(value) or None. Rust's replacement for null. You must handle both.
+Q: What if a match forgets a choice? A: E0004 (non-exhaustive). Use \_ for "everything else".
+Q: match opt { Some(s) => ... } with an Option<String>, then use opt? A: E0382: s moved the String out. Use match &opt to borrow.
+Q: What does args.get(1) return? A: Option<&String>: Some(arg) if it exists, None if not. No panic.
+Q: Option vs Result? A: Both are enums. Option = value or nothing (Some/None). Result = value or error (Ok/Err).

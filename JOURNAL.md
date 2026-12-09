@@ -848,3 +848,66 @@ Every value has one owner that frees it at the end, and everyone else can only b
 
 - Block 7 now goes slower: one topic per session.
 - Next: a calm, guided session on structs (I type, step by step).
+
+## Block 7 · Day 1b: Structs, calm and guided 🐾🔐
+
+### Pet (I typed everything myself)
+
+- `struct Pet { name: String, age: u32 }` is the form. `Pet { ... }` fills it in.
+- `describe(&self) -> String`: READS the pet, with `format!` (like println!, but it gives back a String) and no `;`.
+- `birthday(&mut self)`: CHANGES the pet (`self.age += 1;`).
+- I got E0596 and fixed it MYSELF: a `&mut self` method needs `let mut luna`.
+- `Pet::new(name: &str, age: u32)` makes a pet. No `self`, because there's no pet yet, so it's called with `::`.
+- Why `name.to_string()` but just `age`? The number is simply copied (Copy). But `&str` is only borrowed ("looking at my notebook"), and the Pet must OWN its name, so `.to_string()` makes its own String.
+
+### Passgen 🔐
+
+- `PasswordOptions` is the same pattern as Pet!
+- `self` = the whole form, and `self.use_upper` = one box.
+- I wrote `PasswordOptions::new(length)` and `describe(&self)` myself.
+- My mistake: I closed the function's `}` too early, so the struct was outside the function. `cargo fmt` helps me see the structure.
+
+### How I feel
+
+Yesterday I was scared I couldn't learn this. Today I wrote structs twice, by myself 💛
+
+## Week 7 · Day 2: Enums + Option + match 🚦 (I love Rust! 🦀)
+
+### Struct vs enum
+
+- Struct = this AND this (a pet has a name AND an age).
+- Enum = this OR this (a light is Red OR Yellow OR Green, only one at a time).
+- Variants can carry data: `IpAddr::V4(127, 0, 0, 1)`, `Message::Write(String)`.
+
+### match
+
+- A sorting machine: `pattern => result`, checked from top to bottom.
+- It must cover EVERY choice, or I get E0004. `_` = "everything else".
+- `Some(x)` / `Quarter(state)` OPENS the variant and gives me the data inside.
+- Ownership: `match opt { Some(s) => ... }` MOVES the String out (E0382). Use `match &opt` to only borrow.
+
+### Option: Rust has no null
+
+- `Option<T>` = a box: `Some(value)` or `None` (empty).
+- An `Option<i8>` is NOT an `i8`: `5 + Some(3)` doesn't compile. I must open the box first, so a "null crash" can't happen by accident.
+- `Some(...)` = "put this inside the box".
+
+### Traffic light 🚦
+
+- `impl Light` with `action(&self)` and `next(&self) -> Light`.
+- A loop of `light = light.next()` gives Red → Green → Yellow → Red: a STATE MACHINE.
+- `parse_light("blue")` gives `None`.
+
+### My mistakes
+
+- `fn action(light: &self)` ❌: a method's first parameter must be exactly `&self`, with no name before it.
+- `action(&green)` after moving it into `impl` ❌ (E0425). Now it's `green.action()`.
+- Prediction 2: E0599, not E0004. A box (Option) doesn't have the methods of what's inside.
+- `strength(&mine.lable())` ❌ → `strength(&mine).label()`: label goes on the RESULT of strength.
+
+### Passgen 🔐
+
+- `strength` now returns a `Strength` enum (Weak/Medium/Strong) instead of text, so typos can't compile.
+- `label()` is the translator from enum to text, because `{}` can't print my own type (no Display recipe yet, that's Block 11).
+- A method = asking the value a question: `light.action()`, `strength.label()`, `pet.describe()`.
+- `args.get(1)` gives an Option: `Some(text)` if there's an argument, `None` if not (no crash!).

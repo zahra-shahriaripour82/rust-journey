@@ -911,3 +911,35 @@ Yesterday I was scared I couldn't learn this. Today I wrote structs twice, by my
 - `label()` is the translator from enum to text, because `{}` can't print my own type (no Display recipe yet, that's Block 11).
 - A method = asking the value a question: `light.action()`, `strength.label()`, `pet.describe()`.
 - `args.get(1)` gives an Option: `Some(text)` if there's an argument, `None` if not (no crash!).
+
+## Week 7 · Day 3: if let + let ... else + mini calculator 🧮
+
+### if let vs let ... else
+
+- Both open an `Option`. The difference is what happens with `None`.
+- `if let Some(x) = opt { ... }` = "IF there's a value, do something extra". `None`? Skip it and continue. No `return` needed.
+- `let Some(x) = opt else { return ...; };` = "I NEED this value, or I leave". The `else` MUST leave (`return` / `continue` / `break`), or I get E0308 (else does not diverge).
+- With `if let`, `x` only lives inside the `{ }` (E0425 outside). With `let ... else`, `x` lives in the rest of the function.
+- My rule: "Can my code continue without this value?" Yes → `if let`. No → `let ... else`.
+- `if let` is not exhaustive, so no E0004.
+- `opt.unwrap_or(default)` = the value or a default, like `??` in TypeScript.
+
+### Mini calculator 🧮
+
+- A `Command` enum with data: `Add(i32)`, `Sub(i32)`, `Show`, `Quit`.
+- `split_whitespace().next()` gives `Option<&str>`: the next word, or `None` when there are no words left.
+- `parse_number`: `let ... else` for a missing word, then `match text.parse::<i32>()` with `Ok(n) => Some(n)` and `Err(_) => None`.
+- `loop` lets me type many commands. `break` (quit) is the only way out.
+- `continue` is only for unknown commands: it skips the `match` and goes back to ask again.
+- `#[derive(PartialEq)]` = "Rust, write the `==` for me". `assert_eq!` needs it (E0369 without it).
+
+### My mistakes
+
+- `ok (n) -> Some(n)` ❌ → `Ok(n) => Some(n),`: capital `Ok`, `=>` in a match (`->` is only for return types), and a comma after each arm.
+- I left the TODO arms as comments in `main`'s match → E0004 (`Sub`, `Show`, `Quit` not covered). The compiler listed exactly what was missing!
+- That also gave an `unreachable_code` warning: without `Quit => break`, nothing could leave the loop, so "Bye!" could never run.
+
+### Passgen 🔐
+
+- `cargo run -- 20 --no-symbols`: `if let Some(flag) = args.get(2)`, because the flag is OPTIONAL. No flag? Nothing to do.
+- `let mut options`, because I change a field (E0594 without `mut`).

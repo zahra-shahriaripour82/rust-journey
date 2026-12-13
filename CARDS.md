@@ -428,3 +428,14 @@ Q: What if a match forgets a choice? A: E0004 (non-exhaustive). Use \_ for "ever
 Q: match opt { Some(s) => ... } with an Option<String>, then use opt? A: E0382: s moved the String out. Use match &opt to borrow.
 Q: What does args.get(1) return? A: Option<&String>: Some(arg) if it exists, None if not. No panic.
 Q: Option vs Result? A: Both are enums. Option = value or nothing (Some/None). Result = value or error (Ok/Err).
+
+## Week 7 Day 3
+
+Q: What is if let Some(n) = x { ... }? A: A match with only one arm: if x is Some, take the value as n and run the block. Otherwise, skip it.
+Q: Is if let exhaustive? A: No. It only handles one shape, so no E0004. Add else for "everything else".
+Q: What is let Some(n) = x else { ... };? A: Take the value out, or run the else block, which must leave (return, continue, break, exit). After the line, n is a normal value.
+Q: let ... else with an else that doesn't leave? A: E0308: else clause of let...else does not diverge.
+Q: if let vs let ... else: where does the variable live? A: if let: only inside its { }. let ... else: in the rest of the function.
+Q: What does x.unwrap_or(d) do? A: The value inside Some, or d if None. Like x ?? d in TypeScript.
+Q: Why #[derive(PartialEq)] on an enum? A: So == works, which assert_eq! needs. Without it: E0369.
+Q: What does split_whitespace().next() return? A: Option<&str>: Some(next word) or None when no words are lef

@@ -439,3 +439,21 @@ Q: if let vs let ... else: where does the variable live? A: if let: only inside 
 Q: What does x.unwrap_or(d) do? A: The value inside Some, or d if None. Like x ?? d in TypeScript.
 Q: Why #[derive(PartialEq)] on an enum? A: So == works, which assert_eq! needs. Without it: E0369.
 Q: What does split_whitespace().next() return? A: Option<&str>: Some(next word) or None when no words are lef
+
+## Week 7 · Day 4: quiz cards
+
+- **Q:** Struct vs enum? **A:** Both create a new type. A struct = this AND this (a `Pet` has a name AND an age). An enum = this OR this (a `Light` is Red OR Green, only one at a time).
+- **Q:** What is an associated function? **A:** A function in `impl` WITHOUT `self`. It CAN have parameters. Called with `Type::`: `Pet::new("Luna", 3)`, `PasswordOptions::new(length)`.
+- **Q:** Why doesn't `parse_light("red").action()` compile? **A:** `parse_light` gives an `Option<Light>` (a box), not a `Light`. A box has no `.action()` (E0599). Open it first with `match` / `if let` / `let ... else`.
+- **Q:** What is E0004, and why is it good? **A:** Non-exhaustive patterns: a `match` forgot a choice. When I add a new variant (like `Mul`), the compiler shows me EVERY `match` I need to update.
+- **Q:** `#[derive(Debug)]` vs `{}`? **A:** `Debug` lets me print with `{:?}` (and `{:#?}`, `dbg!`). Plain `{}` needs `Display`, which is a different thing.
+- **Q:** `if let Some(light) = parse_light("blue") { println!(...) }`: what prints? **A:** Nothing! `"blue"` gives `None`, so `if let` skips the block.
+- **Q:** `match opt { Some(s) => ..., None => ... }` with an `Option<String>`, then `println!("{:?}", opt)`? **A:** E0382: it's a MOVE, not a `mut` problem. `Some(s)` takes the String out of `opt`. Fix: `match &opt`, so `s` only borrows.
+
+Q: What is a validating constructor? A: A new that checks the input and returns Option<Self> (or later Result): None for impossible values. So every value that exists is a correct one.
+Q: Does let ... else only work with Option? A: No, with any enum: let Ok(n) = text.parse::<f64>() else { ... }; works too.
+Q: How do you match two values at once? A: Put them in a tuple: match (self, action) { (Door::Closed, Action::Open) => ..., _ => ... }.
+Q: match args[i] { "--x" => ... } gives E0308. Why? A: args[i] is a String, "--x" is a &str. Use match args[i].as_str().
+Q: other => vs _ =>? A: Both catch everything else. other also gives the value a name you can use.
+Q: assert!(x), .is_none(), .is_some(), .unwrap()? A: assert! checks a bool is true. is_none/is_some ask an Option if it's empty or full. unwrap takes the value out of Some, and crashes on None (OK in tests).
+Q: fn birthday(&self) { self.age += 1; }? A: E0594: &self can only read. Use &mut self

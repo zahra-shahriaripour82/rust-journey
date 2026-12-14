@@ -943,3 +943,42 @@ Yesterday I was scared I couldn't learn this. Today I wrote structs twice, by my
 
 - `cargo run -- 20 --no-symbols`: `if let Some(flag) = args.get(2)`, because the flag is OPTIONAL. No flag? Nothing to do.
 - `let mut options`, because I change a field (E0594 without `mut`).
+
+## Week 7 · Day 4: Practical + knowledge check 💪 (end of Week 7)
+
+### Quiz (closed book): ✅ 3 · 🟡 4 · ❌ 3
+
+- ✅ `&self` / `&mut self` / `self`, the `if let` vs `let ... else` rule, `birthday(&self)` → E0594.
+- ❌ E0004 (= a `match` forgot a choice), what an `if let` loop prints (`None` is skipped), `match opt` + `println!(opt)` → E0382 (a MOVE, not a `mut` problem → `match &opt`).
+- I made cards for every 🟡 and ❌.
+
+### What is `self`?
+
+- `self` = the value BEFORE THE DOT, like `this` in TypeScript. `luna.birthday()` → self is luna.
+- `Age::new(30)` has only a TYPE before `::`, and no value exists yet → `new` has NO `self`. It CREATES; methods ASK.
+- `Some(Age { years })` = 1. build the `Age`, 2. put it in the box. `Some(years)` puts only a number in the box.
+
+### Temperature 🌡️
+
+- A validating constructor: `new` returns `Option<Temperature>`, and `None` below -273.15. A wrong temperature can never exist.
+- `let ... else` works with `Result` too: `let Ok(c) = text.parse::<f64>() else { ... };`
+- `9.0` not `9`: Rust doesn't mix `f64` and integers (E0277).
+
+### Door state machine 🚪
+
+- `match (self, action)` checks TWO things at once. The `match` IS the table.
+- `door = new_door;` replaces the old state with the new one.
+
+### My mistakes
+
+- `Age` from memory: `fn new(&self)`, `Some(years)`, `Option<age>`, a missing `}`, and an `if` without `else` (E0317) → `self.years >= 18` is already a bool.
+- Door: the loop's `}` closed too early → `line` and `action` "not found" (E0425). A variable only lives inside its `{ }`.
+- 3rd brace problem → run `cargo fmt` often to SEE where blocks end.
+
+### Review
+
+- Weak spots from my self-rating: `new`, update syntax, enums with data.
+- `..other` = `...spread` in TS (2 dots, goes last). String fields MOVE.
+- An enum with data = a discriminated union in TS. The data comes out only with `match` / `if let`.
+
+🎉 Week 7 done!

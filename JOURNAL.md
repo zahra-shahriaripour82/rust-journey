@@ -982,3 +982,48 @@ Yesterday I was scared I couldn't learn this. Today I wrote structs twice, by my
 - An enum with data = a discriminated union in TS. The data comes out only with `match` / `if let`.
 
 🎉 Week 7 done!
+
+## Week 8 · Day 1: Modules + HashMap 📦🗂️
+
+### Package vs crate
+
+- Package = the project folder with `Cargo.toml`. Crate = one thing the compiler builds.
+- Binary crate (`src/main.rs`) = a program I run. Library crate (`src/lib.rs`) = code for other code (like `rand`).
+- With both files, there are 2 SEPARATE crates: `cargo build` makes `libpassgen.rlib` (library) + `passgen` (program).
+- `main.rs` uses the library by the package NAME from `Cargo.toml`: `use passgen::generate;` (not `crate::`, which means main.rs's own code).
+- Never write `mod lib;` in main.rs!
+
+### Modules
+
+- `mod name { }` = a folder for code. The modules make a tree, and the root is `crate`.
+- Everything is PRIVATE by default. `pub` = `export`. Every step on the path must be visible.
+- `pub struct` → the fields stay private (each needs its own `pub`). `pub enum` → all variants are public.
+- Paths: absolute `crate::a::b`, relative `a::b`, `super::` = the parent (like `..`). `use super::*` in tests!
+- `use` = a shortcut (import). `use std::{env, io};` = nested. `as` = rename. `pub use` = share the shortcut. `*` = everything.
+- `mod greetings;` (with `;`) loads `src/greetings.rs`. A child module goes in a folder: `src/front_of_house/hosting.rs`.
+- `mod` adds a file to the tree. `use` only makes a shortcut. A file without `mod` is ignored.
+
+### What I built
+
+- `modules_demo`: a module inline, then moved to `greetings.rs`. E0603 (private function/module), E0451 (private field).
+- `wordstat` split: `lib.rs` = the brain (pure functions + tests), `main.rs` = the face (args, files, printing).
+- passgen split: the engine in `lib.rs`, the terminal app in `main.rs`. `build_charset` / `add_chars` stay PRIVATE helpers. Later the web backend will reuse the same engine.
+
+### HashMap
+
+- Labelled drawers: key → value (like `Map` in TS). Needs `use std::collections::HashMap;`.
+- `insert` (the same key replaces), `get` → `Option<&V>`, `len`. The order is RANDOM.
+- Counting, the long way: `let old = map.get(w).copied().unwrap_or(0); map.insert(w, old + 1);`
+- Counting, the short way: `let count = map.entry(w).or_insert(0); *count += 1;`
+  - `count` = an ARROW to the number inside the map (`&mut`). `*count` = follow the arrow.
+
+### Ownership in HashMap
+
+- A `String` key MOVES into the map (E0382 if I use it after).
+- `count` is a mutable borrow of the map: using `map` before `*count += 1` → E0502 (one `&mut` OR many `&`).
+- `let mut map`, because `entry` can add a drawer.
+
+### Where I got stuck
+
+- I thought Step 1 was something to code. It was only reading.
+- The `entry` + `*count` pattern: the long way helped me understand it.

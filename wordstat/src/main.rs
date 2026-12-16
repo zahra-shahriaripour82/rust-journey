@@ -3,6 +3,8 @@ use std::fs;
 use std::io;
 use std::process;
 
+use wordstat::most_common;
+use wordstat::word_counts;
 use wordstat::{
     average_word_length, count_bytes, count_chars, count_lines, count_words, longest_word,
 };
@@ -35,4 +37,10 @@ fn main() {
     println!("bytes:        {}", count_bytes(&text));
     println!("longest word: {}", longest_word(&text));
     println!("average word: {:.2} letters", average_word_length(&text));
+
+    let counts = word_counts(&text);
+    println!("different words: {}", counts.len());
+    if let Some((word, count)) = most_common(&counts) {
+        println!("most common:  {} ({} times)", word, count);
+    }
 }

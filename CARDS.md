@@ -457,3 +457,15 @@ Q: match args[i] { "--x" => ... } gives E0308. Why? A: args[i] is a String, "--x
 Q: other => vs _ =>? A: Both catch everything else. other also gives the value a name you can use.
 Q: assert!(x), .is_none(), .is_some(), .unwrap()? A: assert! checks a bool is true. is_none/is_some ask an Option if it's empty or full. unwrap takes the value out of Some, and crashes on None (OK in tests).
 Q: fn birthday(&self) { self.age += 1; }? A: E0594: &self can only read. Use &mut self
+
+## Week 8 day 1
+
+Q: Package vs crate? A: Package = the project with a Cargo.toml. Crate = one thing Rust compiles: a binary (main.rs, a program) or a library (lib.rs, code for other code).
+Q: What does pub do? A: Makes an item visible outside its module (like export). Everything is private by default.
+Q: pub struct → are the fields public? A: No! Each field needs its own pub (E0451 / E0616). A pub enum makes all variants public.
+Q: How do you put a module in its own file? A: Write the code in src/name.rs, and add mod name; in the parent (main.rs / lib.rs). Without that line, Rust ignores the file.
+Q: How does main.rs use lib.rs in the same package? A: By the package name: use wordstat::count_words;.
+Q: use super::_ in tests? A: tests is a module. super = its parent (the file around it). _ = everything.
+Q: What does map.get(key) return? A: Option<&V>: Some(&value) or None.
+Q: How do you count with a HashMap? A: let c = map.entry(key).or_insert(0); _c += 1;. _ follows the reference to change the number inside the map.
+Q: Does a HashMap keep an order? A: No. The order can change between runs.

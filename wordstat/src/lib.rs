@@ -1,3 +1,36 @@
+use std::collections::HashMap;
+
+pub fn word_counts(text: &str) -> HashMap<String, usize> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        let clean = word
+            .trim_matches(['.', ',', '!', '?', ';', ':'])
+            .to_lowercase();
+        if clean.is_empty() {
+            continue;
+        }
+        let count = counts.entry(clean).or_insert(0);
+        *count += 1;
+    }
+    counts
+}
+
+pub fn most_common(counts: &HashMap<String, usize>) -> Option<(&str, usize)> {
+    let mut best_word = "";
+    let mut best_count = 0;
+    for (word, count) in counts {
+        if *count > best_count {
+            best_word = word;
+            best_count = *count;
+        }
+    }
+    if best_count == 0 {
+        None
+    } else {
+        Some((best_word, best_count))
+    }
+}
+
 pub fn count_lines(text: &str) -> usize {
     let mut count = 0;
     for _line in text.lines() {
@@ -127,5 +160,39 @@ mod tests {
     #[test]
     fn average_of_empty_text_is_zero() {
         assert_eq!(average_word_length(""), 0.0);
+    }
+
+    #[test]
+    fn counts_each_word() {
+        let counts = word_counts("a b a");
+        assert_eq!(counts.get("a"), Some(&2));
+        assert_eq!(counts.get("b"), Some(&1));
+        assert_eq!(counts.len(), 2);
+    }
+
+    #[test]
+    fn finds_most_common_word() {
+        let counts = word_counts("the cat and the dog and the bird");
+        assert_eq!(most_common(&counts), Some(("the", 3)));
+    }
+
+    #[test]
+    fn word_counts_ignore_case_and_punctuation() {
+        let counts = word_counts("Rust rust RUST. safe, safe!");
+        assert_eq!(counts.get("rust"), Some(&3));
+        assert_eq!(counts.get("safe"), Some(&2));
+        assert_eq!(counts.len(), 2);
+    }
+
+    #[test]
+    fn missing_word_is_none() {
+        let counts = word_counts("a b a");
+        assert_eq!(counts.get("zebra"), None);
+    }
+
+    #[test]
+    fn most_common_of_empty_text_is_none() {
+        let counts = word_counts("");
+        assert_eq!(most_common(&counts), None);
     }
 }

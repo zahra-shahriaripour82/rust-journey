@@ -464,8 +464,18 @@ Q: Package vs crate? A: Package = the project with a Cargo.toml. Crate = one thi
 Q: What does pub do? A: Makes an item visible outside its module (like export). Everything is private by default.
 Q: pub struct → are the fields public? A: No! Each field needs its own pub (E0451 / E0616). A pub enum makes all variants public.
 Q: How do you put a module in its own file? A: Write the code in src/name.rs, and add mod name; in the parent (main.rs / lib.rs). Without that line, Rust ignores the file.
-Q: How does main.rs use lib.rs in the same package? A: By the package name: use wordstat::count_words;.
-Q: use super::_ in tests? A: tests is a module. super = its parent (the file around it). _ = everything.
+Q: How does main.rs use lib.rs in the same package? A: By the package name: use wordstat::count*words;.
+Q: use super::* in tests? A: tests is a module. super = its parent (the file around it). _ = everything.
 Q: What does map.get(key) return? A: Option<&V>: Some(&value) or None.
-Q: How do you count with a HashMap? A: let c = map.entry(key).or_insert(0); _c += 1;. _ follows the reference to change the number inside the map.
+Q: How do you count with a HashMap? A: let c = map.entry(key).or_insert(0); \_c += 1;. _ follows the reference to change the number inside the map.
 Q: Does a HashMap keep an order? A: No. The order can change between runs.
+
+## Week 8 day 2
+
+Q: Why a Status enum instead of done: bool? A: An enum is exactly ONE state. Booleans can contradict each other (done and in*progress both true). Wrong states become impossible.
+Q: What does "low" | "l" => mean in a match? A: One arm for several patterns: "low" OR "l".
+Q: What does text.split_once(' ') return? A: Option<(&str, &str)>: the parts before and after the FIRST space, or None if there's no space.
+Q: Why make TaskList's fields private? A: So all changes go through its methods (add, done, remove), and the list always stays correct (no wrong ids).
+Q: What is a "getter" like fn tasks(&self) -> &[Task]? A: A method that lets others LOOK at private data (a read-only borrow) without changing it.
+Q: In main.rs, use crate::model::TaskList; fails. Why? A: In main.rs, crate = the binary. The library is reached by its name: use tasks::model::TaskList; (E0432).
+Q: Why avoid a lazy * in match command? A: Without \_, adding a new variant makes the compiler show you every place to update (E0004).

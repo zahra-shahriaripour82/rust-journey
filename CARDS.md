@@ -479,3 +479,15 @@ Q: Why make TaskList's fields private? A: So all changes go through its methods 
 Q: What is a "getter" like fn tasks(&self) -> &[Task]? A: A method that lets others LOOK at private data (a read-only borrow) without changing it.
 Q: In main.rs, use crate::model::TaskList; fails. Why? A: In main.rs, crate = the binary. The library is reached by its name: use tasks::model::TaskList; (E0432).
 Q: Why avoid a lazy * in match command? A: Without \_, adding a new variant makes the compiler show you every place to update (E0004).
+
+## Week 8 day 3
+
+Q: How big is a String on the stack? A: Always 24 bytes: pointer, length, capacity. The letters are on the heap.
+Q: What does a move copy? A: Only the small part on the stack (24 bytes for a String). The heap data stays where it is.
+Q: Why is Option<Box<T>> the same size as Box<T>? A: A Box is never at address 0, so Rust uses 0 for None. This is called a niche.
+Q: How big is an enum? A: As big as its biggest variant, plus a mark for which variant it is (sometimes the mark is free).
+Q: What is padding? A: Empty bytes in a struct, so that every field starts at a good address.
+Q: What does E0507 cannot move out of … behind a shared reference mean? A: I only borrowed it, so I can't take it. Use .clone(), or borrow it with &.
+Q: What does fs::write do if the file already exists? A: It replaces everything in it.
+Q: What is a round-trip test? A: Save, then load, and check that you get the same data back.
+Q: "No file" vs "damaged file"? A: No file → start empty. Damaged → stop, so the next save doesn't destroy the data.

@@ -1027,3 +1027,45 @@ Yesterday I was scared I couldn't learn this. Today I wrote structs twice, by my
 
 - I thought Step 1 was something to code. It was only reading.
 - The `entry` + `*count` pattern: the long way helped me understand it.
+
+## Week 8 · Day 2: tasks CLI, part 1 📝 (design + model + commands)
+
+### Design first
+
+- I wrote a DESIGN.md: what it does, commands, types, modules, "not in version 1".
+- Key decision: Status is an ENUM (Todo / Done), not `done: bool`. Booleans can contradict each other, an enum can't.
+- Find one item by its ID, not its title (titles can repeat). Each command is ONE word.
+- Fixing a design is cheap. Fixing code later is expensive.
+- 3 questions for a design: What does the user DO? What can CHANGE (→ enum)? How do I find ONE item (→ id)?
+
+### Structure
+
+- lib.rs: `pub mod command; pub mod model;`
+- model.rs = the data (Priority, Status, Task, TaskList)
+- command.rs = text → Command (parse_command)
+- main.rs = the face (loop, ask, print)
+- `crate::` is like "my": in the library it means the library, in main.rs it means main.rs. main.rs reaches the library by its NAME: `use tasks::model::TaskList;`
+
+### New tools
+
+- `"high" | "h" =>` = one match arm for several patterns.
+- `text.split_once(' ')` → `Some((before, after))` or `None`.
+- TaskList fields are PRIVATE (only methods change them), with a getter `tasks(&self) -> &[Task]`.
+- `label(&self)` = enum → text, with `match self`. `&self` = a borrow of the value before the dot (like `this`).
+- No lazy `_` in `match command`, so a new command → E0004 shows me every place to update.
+
+### Repo
+
+- tasks now has its own GitHub repo: cli-task-manager. The package name stays `tasks`.
+
+## Week 8 · Day 3: Memory and files
+
+- A String or Vec is always 24 bytes on the stack: pointer, length, capacity. The data is on the heap.
+- A Box is 8 bytes, because it is only an address.
+- Option<Box<T>> is free, because a Box is never at address 0. Option<u32> needs extra space, because 0 is a real number.
+- `match &title` looks inside. `match title` takes the String out.
+- unwrap() takes self, so I can't call it on a borrowed Option<String>.
+- fs::write creates the file or replaces everything in it.
+- to_text and from_text must use the same format. Even one space matters!
+- Ownership Inventory #1: 4/6.
+- Still difficult: working with files, and writing signatures by myself.

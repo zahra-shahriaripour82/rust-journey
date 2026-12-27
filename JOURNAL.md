@@ -1069,3 +1069,30 @@ Yesterday I was scared I couldn't learn this. Today I wrote structs twice, by my
 - to_text and from_text must use the same format. Even one space matters!
 - Ownership Inventory #1: 4/6.
 - Still difficult: working with files, and writing signatures by myself.
+
+## Week 8 · Day 4: Gate 3 and the library
+
+**What I built:** a small library with books, members and loans. I designed the types myself: `Book`, `Member`, `Library` and `enum BookStatus`.
+
+**What I learned**
+
+- Many `is_...` booleans can contradict each other. One enum is always exactly one state.
+- Data that exists only in one state goes inside that variant: `Borrowed { member_id, due_day }`.
+- A signature is the first line of a function: what goes in, what comes out. It's easier if I write the call first: `library.borrow_book(1, 10, 100)`.
+- `Option<u32>` is a promise: every exit returns `Some(number)` or `None`.
+- `for x in list` eats the list. `for x in &list` only looks.
+- I can't change a list while a loop reads it. First collect, then change.
+- `..` skips the fields I don't need. `*` follows the arrow to the value.
+- A function with `self` must be directly inside `impl`, not inside another function.
+
+**Gate 3 scores**
+
+- `tasks`: ✅
+- Impossible states: 🟡 (with help)
+- Ownership Inventory #2: ❌ 1/6
+- Library: 🟡 (with help)
+- `Option<Box<T>>`: not done yet
+
+**Still difficult:** designing functions alone, and the quiz question "what would break in memory?"
+
+**Next:** Week 9, errors. 15 minutes of quiz questions and signatures at the start of every session.

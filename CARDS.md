@@ -491,3 +491,11 @@ Q: What does E0507 cannot move out of … behind a shared reference mean? A: I o
 Q: What does fs::write do if the file already exists? A: It replaces everything in it.
 Q: What is a round-trip test? A: Save, then load, and check that you get the same data back.
 Q: "No file" vs "damaged file"? A: No file → start empty. Damaged → stop, so the next save doesn't destroy the data.
+
+## Week 8 day 4
+
+Q: Three booleans or one enum for a state? A: An enum. Booleans can contradict each other. An enum is exactly one state.
+Q: Where do you put data that exists only in one state (like a due day)? A: Inside that enum variant: Borrowed { member_id, due_day }.
+Q: What does for x in list do to a Vec? A: It eats it (moves every item). Use for x in &list if you need the list later.
+Q: Why can't you push to a Vec while a loop reads it? A: push can move the list to a new place, and the loop would read freed memory (E0502).
+Q: What does r.method() need to be OK when r is a &T? A: The method must take &self. If it takes self, it wants to own the value (E0507).

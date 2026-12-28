@@ -499,3 +499,13 @@ Q: Where do you put data that exists only in one state (like a due day)? A: Insi
 Q: What does for x in list do to a Vec? A: It eats it (moves every item). Use for x in &list if you need the list later.
 Q: Why can't you push to a Vec while a loop reads it? A: push can move the list to a new place, and the loop would read freed memory (E0502).
 Q: What does r.method() need to be OK when r is a &T? A: The method must take &self. If it takes self, it wants to own the value (E0507).
+
+## Week 9 day 1
+
+Q: panic! or Result? A: A bug (the programmer's mistake) → panic. A problem that normally happens (missing file, wrong input) → Result.
+Q: What does Result have that Option doesn't? A: The reason: Err(why). None only says "no".
+Q: What does ? do? A: Opens Ok/Some and goes on. On Err/None it leaves the function and returns it to the caller.
+Q: When can't you use ?? A: When the function doesn't return a Result or Option (E0277).
+Q: What does .ok() do? A: Turns a Result into an Option: Ok(x) → Some(x), Err(\_) → None.
+Q: unwrap or expect? A: expect, because your text says why it should never fail.
+Q: What does Ok(()) mean? A: It worked, and there is nothing to give back.

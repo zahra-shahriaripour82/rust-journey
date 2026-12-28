@@ -1,0 +1,2 @@
+Hi I'm Zahra and I try learn Rust 
+Rust is really safe like programmers.

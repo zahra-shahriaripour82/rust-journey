@@ -1,3 +1,5 @@
+use std::fmt::format;
+
 const LOAN_DAYS: u32 = 14;
 
 #[derive(Debug, PartialEq)]
@@ -45,18 +47,21 @@ impl Library {
         });
     }
 
-    pub fn borrow_book(&mut self, book_id: u32, member_id: u32, today: u32) -> Option<u32> {
+    pub fn borrow_book(&mut self, book_id: u32, member_id: u32, today: u32) -> Result<u32, String> {
+        if !self.has_member(member_id) {
+            return Err(format!("there is no member {}", member_id));
+        }
         for i in 0..self.books.len() {
             if self.books[i].id == book_id {
                 if self.books[i].status != BookStatus::Available {
-                    return None; // someone already has it
+                    return Err(format!("book {} is already borrowed", book_id));
                 }
                 let due_day = today + LOAN_DAYS; // how long is a loan?
                 self.books[i].status = BookStatus::Borrowed { member_id, due_day };
-                return Some(due_day);
+                return Ok(due_day);
             }
         }
-        None // we looked at every book, and it isn't here
+        Err(format!("there is no book {}", book_id)) // we looked at every book, and it isn't here
     }
 
     pub fn return_book(&mut self, book_id: u32) -> bool {
@@ -82,6 +87,19 @@ impl Library {
             }
         }
         false
+    }
+
+    pub fn count_late(&self, today: u32) -> u32 {
+        let mut count = 0;
+        for book in &self.books {
+            if let BookStatus::Borrowed { due_day, .. } = book.status {
+                if today > due_day {
+                    count += 1;
+                }
+            }
+        }
+
+        count
     }
 
     pub fn books(&self) -> &[Book] {
@@ -166,5 +184,18 @@ mod tests {
         assert!(!library.is_late(1, 114));
         assert!(library.is_late(1, 115));
         assert!(!library.is_late(2, 115));
+    }
+
+    #[test]
+    fn counts_late_books() {
+        let mut library = Library::new();
+        library.add_book(1, "The Rust Book");
+        library.add_book(2, "Clean Code");
+        library.add_member(10, "Sara");
+        assert_eq!(library.borrow_book(1, 10, 100), Ok(114));
+        assert_eq!(library.borrow_book(2, 10, 110), Ok(124));
+        assert_eq!(library.count_late(114), 0);
+        assert_eq!(library.count_late(120), 1);
+        assert_eq!(library.count_late(125), 2);
     }
 }

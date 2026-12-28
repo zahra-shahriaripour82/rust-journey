@@ -1096,3 +1096,27 @@ Yesterday I was scared I couldn't learn this. Today I wrote structs twice, by my
 **Still difficult:** designing functions alone, and the quiz question "what would break in memory?"
 
 **Next:** Week 9, errors. 15 minutes of quiz questions and signatures at the start of every session.
+
+## Week 9 · Day 1: panic!, Result and ?
+
+**What I learned**
+
+- `panic!` is for bugs. `Result` is for problems that normally happen, like a missing file.
+- `Option` says "no". `Result` says "no, because ...".
+- `?` opens the box, or leaves the function and gives the error to the caller.
+- `?` leaves the function. `unwrap()` stops the whole program.
+- `let Some(x) = ...` and `?` both open the box, so I use only one of them.
+- `.ok()` turns a `Result` into an `Option`. I need it when my function returns an `Option`.
+- `format!` gives me a `String`. `println!` only shows it.
+- `*t` follows the arrow to the value.
+- I can't change a list while a loop reads it. Looping over positions (`0..v.len()`) is fine.
+
+**What I did**
+
+- `tasks`: the `let ... else` blocks became `?`. All tests still pass.
+- Library: `borrow_book` returns `Result<u32, String>` and tells the reason.
+- One quiz question from Inventory #2 (`remove_zeros`): correct, and I understand why.
+
+**Still difficult:** when I need `.ok()` before `?`.
+
+**Next:** Day 2, my own error types.

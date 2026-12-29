@@ -1,4 +1,5 @@
-use std::fmt::format;
+use std::error::Error;
+use std::fmt;
 
 const LOAN_DAYS: u32 = 14;
 
@@ -24,6 +25,27 @@ pub struct Library {
     members: Vec<Member>,
 }
 
+#[derive(Debug, PartialEq)]
+pub enum LoanError {
+    NoSuchMember(u32),
+    NoSuchBook(u32),
+    AlreadyBorrowed { book_id: u32, due_day: u32 },
+}
+
+impl fmt::Display for LoanError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            LoanError::NoSuchMember(id) => write!(f, "there is no member {}", id),
+            LoanError::NoSuchBook(id) => write!(f, "there is no book {}", id),
+            LoanError::AlreadyBorrowed { book_id, due_day } => {
+                write!(f, "book {} is borrowed until day {}", book_id, due_day)
+            }
+        }
+    }
+}
+
+impl Error for LoanError {}
+
 impl Library {
     pub fn new() -> Library {
         Library {
@@ -47,21 +69,27 @@ impl Library {
         });
     }
 
-    pub fn borrow_book(&mut self, book_id: u32, member_id: u32, today: u32) -> Result<u32, String> {
+    pub fn borrow_book(
+        &mut self,
+        book_id: u32,
+        member_id: u32,
+        today: u32,
+    ) -> Result<u32, LoanError> {
         if !self.has_member(member_id) {
-            return Err(format!("there is no member {}", member_id));
+            return Err(LoanError::NoSuchMember(member_id));
         }
         for i in 0..self.books.len() {
             if self.books[i].id == book_id {
-                if self.books[i].status != BookStatus::Available {
-                    return Err(format!("book {} is already borrowed", book_id));
+                if let BookStatus::Borrowed { due_day, .. } = self.books[i].status {
+                    return Err(LoanError::AlreadyBorrowed { book_id, due_day });
                 }
+
                 let due_day = today + LOAN_DAYS; // how long is a loan?
                 self.books[i].status = BookStatus::Borrowed { member_id, due_day };
                 return Ok(due_day);
             }
         }
-        Err(format!("there is no book {}", book_id)) // we looked at every book, and it isn't here
+        Err(LoanError::NoSuchBook(book_id)) // we looked at every book, and it isn't here
     }
 
     pub fn return_book(&mut self, book_id: u32) -> bool {
@@ -138,7 +166,7 @@ mod tests {
     #[test]
     fn borrowing_gives_the_due_day() {
         let mut library = sample();
-        assert_eq!(library.borrow_book(1, 10, 100), Some(114));
+        assert_eq!(library.borrow_book(1, 10, 100), Ok(114));
         assert_eq!(
             library.books()[0].status,
             BookStatus::Borrowed {
@@ -152,14 +180,26 @@ mod tests {
     fn a_borrowed_book_cannot_be_borrowed_again() {
         let mut library = sample();
         library.borrow_book(1, 10, 100);
-        assert_eq!(library.borrow_book(1, 11, 101), None);
+        assert_eq!(
+            library.borrow_book(1, 11, 101),
+            Err(LoanError::AlreadyBorrowed {
+                book_id: 1,
+                due_day: 114
+            })
+        );
     }
 
     #[test]
     fn unknown_book_or_member_is_none() {
         let mut library = sample();
-        assert_eq!(library.borrow_book(99, 10, 100), None);
-        assert_eq!(library.borrow_book(1, 99, 100), None);
+        assert_eq!(
+            library.borrow_book(99, 10, 100),
+            Err(LoanError::NoSuchBook(99))
+        );
+        assert_eq!(
+            library.borrow_book(1, 99, 100),
+            Err(LoanError::NoSuchMember(99))
+        );
     }
 
     #[test]
@@ -167,7 +207,7 @@ mod tests {
         let mut library = sample();
         library.borrow_book(1, 10, 100);
         assert!(library.return_book(1));
-        assert_eq!(library.borrow_book(1, 11, 120), Some(134));
+        assert_eq!(library.borrow_book(1, 11, 120), Ok(134));
     }
 
     #[test]
@@ -197,5 +237,10 @@ mod tests {
         assert_eq!(library.count_late(114), 0);
         assert_eq!(library.count_late(120), 1);
         assert_eq!(library.count_late(125), 2);
+    }
+
+    #[test]
+    fn errors_have_a_readable_text() {
+        assert_eq!(LoanError::NoSuchBook(9).to_string(), "there is no book 9");
     }
 }

@@ -1120,3 +1120,24 @@ Yesterday I was scared I couldn't learn this. Today I wrote structs twice, by my
 **Still difficult:** when I need `.ok()` before `?`.
 
 **Next:** Day 2, my own error types.
+
+## Week 9 · Day 2: My own error types
+
+**What I learned**
+
+- `panic!` or `Result`? I ask: can this happen even if my code is perfect? Yes → `Result`. Only if I made a mistake in the code → `panic!`.
+- An error enum is better than a `String`, because the program can `match` on it. My library can say "come back after day 114".
+- When I define an enum I write a type, `NoSuchBook(u32)`. When I use it I write a value, `NoSuchBook(9)`.
+- `Display` makes a text from my error. `From` packs another error into my error.
+- `?` calls `From` for me before it leaves the function. Wrong type in, right type out.
+
+**What I built**
+
+- `LoanError` in `library_loans`, with `Display`, and tests that check the right reason.
+
+**What was hard**
+
+- I mixed up `Display` and `From`. `from` has no `&self`, because the `AgeError` doesn't exist yet.
+- One extra `}` in `borrow_book` gave an error at the end of the file.
+
+**Next:** Day 3, `thiserror` and `anyhow`

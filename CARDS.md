@@ -509,3 +509,16 @@ Q: When can't you use ?? A: When the function doesn't return a Result or Option 
 Q: What does .ok() do? A: Turns a Result into an Option: Ok(x) → Some(x), Err(\_) → None.
 Q: unwrap or expect? A: expect, because your text says why it should never fail.
 Q: What does Ok(()) mean? A: It worked, and there is nothing to give back.
+
+## Week 9 day 2
+
+Q: Why an error enum and not a String? A: The program can match on it and react differently. A text is only for people.
+Q: What does impl fmt::Display for MyError do? A: Tells Rust how to show it with {}. You also get .to_string().
+Q: What does write!(f, ...) do? A: Like println!, but it writes into f.
+Q: What does ? do before it leaves with an error? A: It converts the error to the type in the signature, with From.
+Q: One function, two different error types. What now? A: An own enum with a variant for each, and one impl From for each.
+Q: What is E0515? A: Returning a reference to a local variable. It's freed at the end of the function. Return an owned value or an Option<&T>.
+Q: What does Display do for my error? A: It makes the text for {}.
+Q: What does From do for my error? A: It packs another error type into mine. ? calls it.
+Q: Why does from have no &self? A: It makes a new value, like new().
+Q: unexpected closing delimiter? A: A } too many. Look where it says "might not be properly closed".

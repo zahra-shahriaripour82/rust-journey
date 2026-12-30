@@ -35,23 +35,32 @@ enum AgeError {
 //     }
 // }
 
+// impl From<io::Error> for AgeError {
+//     fn from(error: io::Error) -> AgeError {
+//         AgeError::File(error)
+//     }
+// }
+
+// impl From<ParseIntError> for AgeError {
+//     fn from(error: ParseIntError) -> AgeError {
+//         AgeError::NotANumber(error)
+//     }
+
+//     }
+
+
+impl From<ParseIntError> for AgeError {
+    fn from 
+}
+
+
+
+
 impl From<io::Error> for AgeError {
     fn from(error: io::Error) -> AgeError {
         AgeError::File(error)
     }
 }
-
-// TODO: the same for ParseIntError → AgeError::NotANumber
-
-impl From<ParseIntError> for AgeError {
-    fn from(error: ParseIntError) -> AgeError {
-        AgeError::NotANumber(error)
-    }
-    
-    }
-
-
-
 
 fn read_age(path: &str) -> Result<u32, AgeError> {
     let text = fs::read_to_string(path)?;

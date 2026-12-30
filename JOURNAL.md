@@ -1141,3 +1141,23 @@ Yesterday I was scared I couldn't learn this. Today I wrote structs twice, by my
 - One extra `}` in `borrow_book` gave an error at the end of the file.
 
 **Next:** Day 3, `thiserror` and `anyhow`
+
+## Week 9 · Day 3: thiserror and anyhow
+
+**What I learned**
+- `thiserror` writes the code that I wrote by hand yesterday. `#[error("...")]` = `Display` (how the error speaks). `#[from]` = `From` (how another error gets in).
+- `{0}` is the first thing inside the variant. With names I write `{due_day}`.
+- `thiserror` when other code gets the error, `anyhow` when a person reads it.
+- `.ok()` throws the reason away (`Result` → `Option`). `.ok_or(reason)` gives one (`Option` → `Result`).
+- `?` works in `main` only if `main` returns a `Result`.
+
+**What I built**
+- `LoanError` with `thiserror`: less code, and the same tests pass.
+- `StoreError` in `tasks`. Now it says "line 3 is damaged".
+
+**What was hard**
+- I forgot `#[from]`. Without it, `?` can't convert the error, even if the value is fine.
+- When many tests fail with the same message, I look at the function first.
+- I deleted `main.rs`. Next time: `git restore src/main.rs`.
+
+**Next:** Day 4, practice and Ownership Inventory #2 again

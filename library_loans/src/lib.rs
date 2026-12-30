@@ -1,5 +1,4 @@
-use std::error::Error;
-use std::fmt;
+use thiserror::Error;
 
 const LOAN_DAYS: u32 = 14;
 
@@ -25,26 +24,15 @@ pub struct Library {
     members: Vec<Member>,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Error)]
 pub enum LoanError {
+    #[error("there is no member {0}")]
     NoSuchMember(u32),
+    #[error("there is no book {0}")]
     NoSuchBook(u32),
+    #[error("book {book_id} is already borrowed until day {due_day}")]
     AlreadyBorrowed { book_id: u32, due_day: u32 },
 }
-
-impl fmt::Display for LoanError {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            LoanError::NoSuchMember(id) => write!(f, "there is no member {}", id),
-            LoanError::NoSuchBook(id) => write!(f, "there is no book {}", id),
-            LoanError::AlreadyBorrowed { book_id, due_day } => {
-                write!(f, "book {} is borrowed until day {}", book_id, due_day)
-            }
-        }
-    }
-}
-
-impl Error for LoanError {}
 
 impl Library {
     pub fn new() -> Library {

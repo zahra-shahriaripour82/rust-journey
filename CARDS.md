@@ -522,3 +522,12 @@ Q: What does Display do for my error? A: It makes the text for {}.
 Q: What does From do for my error? A: It packs another error type into mine. ? calls it.
 Q: Why does from have no &self? A: It makes a new value, like new().
 Q: unexpected closing delimiter? A: A } too many. Look where it says "might not be properly closed".
+
+## Week 9 day 3
+
+Q: What does #[error("...")] do? A: It writes the Display text for this variant.
+Q: What does #[from] do? A: It writes the impl From block, so that ? can pack the error.
+Q: thiserror or anyhow? A: thiserror when other code gets the error, anyhow when a person reads it.
+Q: What does .context("...") do? A: It puts a sentence on top. The old error becomes "Caused by".
+Q: .ok() and .ok_or(e)? A: .ok(): Result → Option. .ok_or(e): Option → Result, with my reason.
+Q: When does a derive run? A: While the program compiles. It writes normal Rust code.

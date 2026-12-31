@@ -521,7 +521,7 @@ Q: What is E0515? A: Returning a reference to a local variable. It's freed at th
 Q: What does Display do for my error? A: It makes the text for {}.
 Q: What does From do for my error? A: It packs another error type into mine. ? calls it.
 Q: Why does from have no &self? A: It makes a new value, like new().
-Q: unexpected closing delimiter? A: A } too many. Look where it says "might not be properly closed".
+Q: unexpected closing delimiter? A: A too many. Look where it says "might not be properly closed".
 
 ## Week 9 day 3
 
